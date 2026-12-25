@@ -18,6 +18,7 @@
 #include "svc_net.h"
 #include "svc_mesh.h"
 #include "webchat_history.h"
+#include "webchat_runtime.h"
 
 #define TAG "webchat_remote"
 #define NVS_NAMESPACE "webchat_remote"

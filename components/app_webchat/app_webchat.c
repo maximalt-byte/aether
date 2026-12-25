@@ -145,16 +145,16 @@ static void pairing_clicked(lv_event_t *event)
         lv_label_set_text(s_error, T(T_PAIRING_UNAVAILABLE));
         return;
     }
+    lv_label_set_text(s_error, "");
+}
 
-    static void remote_pairing_clicked(lv_event_t *event)
-    {
-        (void)event;
-        esp_err_t err = webchat_show_remote_pair_qr(T(T_NAME), T(T_REMOTE_QR_CAPTION));
-        if (err != ESP_OK) {
-            lv_label_set_text(s_error, T(T_REMOTE_PAIRING_UNAVAILABLE));
-            return;
-        }
-        lv_label_set_text(s_error, "");
+static void remote_pairing_clicked(lv_event_t *event)
+{
+    (void)event;
+    esp_err_t err = webchat_show_remote_pair_qr(T(T_NAME), T(T_REMOTE_QR_CAPTION));
+    if (err != ESP_OK) {
+        lv_label_set_text(s_error, T(T_REMOTE_PAIRING_UNAVAILABLE));
+        return;
     }
     lv_label_set_text(s_error, "");
 }
