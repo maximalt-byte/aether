@@ -1,1 +1,1 @@
-idf_component_register(SRCS "webchat.c" "webchat_runtime.c" "webchat_history.c" "webchat_pair_ui.c" INCLUDE_DIRS "include" REQUIRES esp_http_server esp_timer esp_system svc_net svc_mesh os_codeview freertos)
+idf_component_register(SRCS "webchat.c" "webchat_runtime.c" "webchat_history.c" "webchat_pair_ui.c" "webchat_lifecycle.c" INCLUDE_DIRS "include" REQUIRES esp_http_server esp_timer esp_system svc_net svc_mesh os_codeview freertos lvgl)
