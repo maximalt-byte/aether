@@ -1,4 +1,7 @@
 #include "webchat.h"
+#include "webchat_history.h"
+#include "webchat_runtime.h"
+#include "svc_mesh.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -10,18 +13,19 @@
 static httpd_handle_t server;
 static char secret[33];
 static int64_t expires;
-static const char page[] = "<!doctype html><html><meta name='viewport' content='width=device-width,initial-scale=1'><title>Aether</title><body><h1>Aether chat test</h1><p>Local echo only; no LoRa transmission.</p><input id='text' maxlength='200'><button id='send'>Send</button><pre id='messages'></pre><script>const token=new URLSearchParams(location.search).get('token');const ws=new WebSocket('ws://'+location.host+'/chat/ws?token='+encodeURIComponent(token||''));ws.onmessage=e=>document.getElementById('messages').textContent+=e.data+'\n';document.getElementById('send').onclick=()=>{if(ws.readyState===1)ws.send(document.getElementById('text').value)}</script></body></html>";
+static const char page[] = "<!doctype html><html><meta name='viewport' content='width=device-width,initial-scale=1'><title>Aether</title><body><h1>Aether mesh chat</h1><p>Channel 0. Requires a configured radio. Local network only.</p><input id='text' maxlength='200'><button id='send'>Send</button><pre id='messages'></pre><script>const token=new URLSearchParams(location.search).get('token');const ws=new WebSocket('ws://'+location.host+'/chat/ws?token='+encodeURIComponent(token||''));ws.onmessage=e=>document.getElementById('messages').textContent+=e.data+'\n';document.getElementById('send').onclick=()=>{if(ws.readyState===1)ws.send(document.getElementById('text').value)}</script></body></html>";
 
 static bool authorized(httpd_req_t *req)
 {
     char query[128], token[48];
-    if (esp_timer_get_time() >= expires || expires == 0) return false;
+    if (expires == 0 || esp_timer_get_time() >= expires) return false;
     size_t len = httpd_req_get_url_query_len(req);
     if (!len || len >= sizeof(query)) return false;
     if (httpd_req_get_url_query_str(req, query, sizeof(query)) != ESP_OK) return false;
     if (httpd_query_key_value(query, "token", token, sizeof(token)) != ESP_OK) return false;
-    unsigned difference = (unsigned)(strlen(token) ^ 32u);
-    for (unsigned i = 0; i < 32; i++) difference |= (unsigned)(secret[i] ^ token[i < strlen(token) ? i : strlen(token)]);
+    size_t n = strlen(token);
+    unsigned difference = (unsigned)(n ^ 32u);
+    for (unsigned i = 0; i < 32; i++) difference |= (unsigned)(secret[i] ^ token[i < n ? i : n]);
     return difference == 0;
 }
 
@@ -42,19 +46,31 @@ static esp_err_t ws_handler(httpd_req_t *req)
     if (esp_timer_get_time() >= expires) return ESP_FAIL;
     httpd_ws_frame_t frame = { .type = HTTPD_WS_TYPE_TEXT };
     esp_err_t err = httpd_ws_recv_frame(req, &frame, 0);
-    if (err != ESP_OK || frame.type != HTTPD_WS_TYPE_TEXT || frame.len > 200) return ESP_FAIL;
+    if (err != ESP_OK || frame.type != HTTPD_WS_TYPE_TEXT || frame.len == 0 || frame.len > 200) return ESP_FAIL;
     uint8_t text[201];
     frame.payload = text;
     err = httpd_ws_recv_frame(req, &frame, sizeof(text));
-    if (err != ESP_OK || frame.len > 200) return ESP_FAIL;
+    if (err != ESP_OK || frame.len == 0 || frame.len > 200) return ESP_FAIL;
     text[frame.len] = 0;
-    return httpd_ws_send_frame(req, &frame);
+    /* One line per record, no embedded NUL/control characters or truncated UTF-8. */
+    for (size_t i = 0; i < frame.len; i++) if (text[i] < 32 || text[i] == 127) return ESP_FAIL;
+    if (!webchat_mesh_ready()) {
+        const char *message = "Radio unavailable or not configured";
+        httpd_ws_frame_t reply = { .type = HTTPD_WS_TYPE_TEXT, .payload = (uint8_t *)message, .len = strlen(message) };
+        return httpd_ws_send_frame(req, &reply);
+    }
+    mesh_conv_t channel = { .dm = false, .channel = 0, .profile = 0 };
+    if (svc_mesh_text_limit(&channel, 0, false, false) < frame.len) return ESP_FAIL;
+    svc_mesh_tx_t tx = svc_mesh_send_text(&channel, (const char *)text);
+    const char *message = tx == SVC_MESH_TX_OK ? "Queued for LoRa" : "LoRa queue refused message";
+    if (tx == SVC_MESH_TX_OK) webchat_history_append("queued", (const char *)text);
+    httpd_ws_frame_t reply = { .type = HTTPD_WS_TYPE_TEXT, .payload = (uint8_t *)message, .len = strlen(message) };
+    return httpd_ws_send_frame(req, &reply);
 }
 
 esp_err_t webchat_start(char *url, unsigned capacity, const char *ipv4)
 {
     if (!url || !ipv4 || capacity < 100 || server) return ESP_ERR_INVALID_ARG;
-    /* Accept only dotted-decimal addresses; never allow caller input to inject URL components. */
     unsigned a, b, c, d; char extra;
     if (sscanf(ipv4, "%u.%u.%u.%u%c", &a, &b, &c, &d, &extra) != 4 || a > 255 || b > 255 || c > 255 || d > 255) return ESP_ERR_INVALID_ARG;
     uint8_t bytes[16]; esp_fill_random(bytes, sizeof(bytes));
@@ -62,8 +78,7 @@ esp_err_t webchat_start(char *url, unsigned capacity, const char *ipv4)
     expires = esp_timer_get_time() + 300000000LL;
     int n = snprintf(url, capacity, "<scrubbed-url-domain>", a, b, c, d, secret);
     if (n < 0 || (unsigned)n >= capacity) { memset(secret, 0, sizeof(secret)); expires = 0; return ESP_ERR_INVALID_SIZE; }
-    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-    config.server_port = 80;
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG(); config.server_port = 80;
     esp_err_t err = httpd_start(&server, &config);
     if (err != ESP_OK) return err;
     httpd_uri_t chat = { .uri = "/chat", .method = HTTP_GET, .handler = page_handler };
