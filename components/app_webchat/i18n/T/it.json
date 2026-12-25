@@ -1,0 +1,14 @@
+{
+  "T_INCOMING": "In arrivo",
+  "T_NAME": "Aether Chat",
+  "T_NETWORK_CONNECTED": "Rete connessa",
+  "T_NETWORK_DISCONNECTED": "Rete disconnessa",
+  "T_NO_MESSAGES": "Nessun messaggio sul canale 0",
+  "T_NO_PHONE": "Nessun telefono connesso",
+  "T_OUTGOING": "In uscita",
+  "T_PAIRING_UNAVAILABLE": "Abbinamento non disponibile; controlla la rete",
+  "T_PHONE_COUNT": "%u telefono/i connesso/i",
+  "T_PHONE_STATUS_ERROR": "Stato del telefono non disponibile",
+  "T_QR_CAPTION": "Scansiona sulla stessa rete locale",
+  "T_SHOW_QR": "Mostra QR di abbinamento"
+}

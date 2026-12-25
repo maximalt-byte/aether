@@ -9,10 +9,14 @@ static char paired_ip[16];
 
 esp_err_t webchat_pair_begin(char *url, size_t capacity)
 {
-    if (!url || !capacity || active) return ESP_ERR_INVALID_ARG;
+    if (!url || !capacity || active) {
+        return ESP_ERR_INVALID_ARG;
+    }
     net_status_t net;
     svc_net_get(&net);
-    if (!net.connected || !net.ip[0]) return ESP_ERR_INVALID_STATE;
+    if (!net.connected || !net.ip[0]) {
+        return ESP_ERR_INVALID_STATE;
+    }
     esp_err_t result = webchat_start(url, (unsigned)capacity, net.ip);
     if (result == ESP_OK) {
         memcpy(paired_ip, net.ip, sizeof(paired_ip));
@@ -31,10 +35,14 @@ void webchat_pair_end(void)
 
 void webchat_pair_poll(void)
 {
-    if (!active) return;
+    if (!active) {
+        return;
+    }
     net_status_t net;
     svc_net_get(&net);
-    if (!net.connected || strcmp(net.ip, paired_ip) != 0) webchat_pair_end();
+    if (!net.connected || strcmp(net.ip, paired_ip) != 0 || webchat_pair_expired()) {
+        webchat_pair_end();
+    }
 }
 
 bool webchat_mesh_ready(void)

@@ -37,6 +37,7 @@
 #include "app_notes.h"
 #include "app_contacts.h"
 #include "app_meshtastic.h"
+#include "app_webchat.h"
 #include "app_recorder.h"
 #include "app_traffic.h"
 #include "svc_air.h"
@@ -870,6 +871,7 @@ static void start_shell(void)
      * and that device is accepting our guess anyway. */
     app_contacts_register();
     app_meshtastic_register();
+    app_webchat_register();
 
     app_calendar_register();
     app_calculator_register();

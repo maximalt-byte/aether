@@ -1,7 +1,20 @@
-# Experimental P4 HTTP pairing
+# Aether Chat pairing
 
-`components/webchat` now contains an opt-in ESP-IDF HTTP server. It is not yet called by `app_main`: there is no verified on-device pairing UI, no QR renderer wired to it and no known working factory C6 network transport. To enable it, a trusted UI action must call `webchat_start(url, sizeof(url), current_ipv4)` after IP assignment and render `url` as a QR code on the P4. The generated URL is a QR **payload**, not a rendered QR image. `webchat_stop()` should run on disconnect or when pairing is cancelled.
+Aether Chat is a built-in LVGL app (`webchat`) on the P4. Its Pair phone
+control explicitly starts the existing `components/webchat` HTTP server and
+pushes Aether's QR-code view with the pairing URL. The server is not started
+just because the P4 has a network connection.
 
-The token is random, expires after five minutes, and is checked on `/chat` and the WebSocket upgrade. WebSocket currently echoes test messages; it does not send LoRa messages or write history. Never expose port 80 to the public internet: tokens and traffic are unencrypted. This prototype requires a security review before shipping.
+The URL is served by the P4 at `http://<P4-IP>/chat?token=...` on port 80. The
+phone and P4 must be on the same local network. The random token expires after
+five minutes. The app reports the number of connected WebSocket clients and
+shows recent channel 0 messages from the active mesh profile. Leaving the app
+stops its pairing session; opening a new QR replaces any previous session.
 
-The pre-existing Aether C6 transport is not demonstrated compatible with LILYGO factory firmware; do not flash or auto-update the co-processor as part of testing. Build and hardware verification are outstanding.
+The connection uses unencrypted HTTP and WebSocket on the local network. Do
+not expose port 80 to the public internet or use pairing on an untrusted
+network. The native app uses the existing mesh service and webchat bridge; it
+does not access LoRa hardware directly.
+
+The P4 application changes do not modify the ESP32-C6 firmware. Compatibility
+with a factory C6 image remains unverified.

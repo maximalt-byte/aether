@@ -88,3 +88,35 @@ void webchat_stop(void)
     if (server) { httpd_stop(server); server = NULL; }
     memset(secret, 0, sizeof(secret)); expires = 0;
 }
+
+esp_err_t webchat_client_count(size_t *count)
+{
+    if (!count) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    *count = 0;
+    if (!server) {
+        return ESP_OK;
+    }
+    if (webchat_pair_expired()) {
+        return ESP_OK;
+    }
+
+    int fds[8];
+    size_t clients = sizeof(fds) / sizeof(fds[0]);
+    esp_err_t err = httpd_get_client_list(server, &clients, fds);
+    if (err != ESP_OK) {
+        return err;
+    }
+    for (size_t i = 0; i < clients; i++) {
+        if (httpd_ws_get_fd_info(server, fds[i]) == HTTPD_WS_CLIENT_WEBSOCKET) {
+            (*count)++;
+        }
+    }
+    return ESP_OK;
+}
+
+bool webchat_pair_expired(void)
+{
+    return server && (expires == 0 || esp_timer_get_time() >= expires);
+}

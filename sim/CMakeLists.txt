@@ -158,7 +158,7 @@ list(FILTER MISC_SRC EXCLUDE REGEX "meshtastic/mesh_phy_board\\.c$")
 # simulator's own sources get, read from compile_commands.json.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_executable(aether_sim
-    main_sim.c os_ui_sim.c board_sim.c net_stub.c netscan_stub.c lan_live.c os_store_sim.c http_sim.c
+    main_sim.c os_ui_sim.c board_sim.c net_stub.c netscan_stub.c lan_live.c os_store_sim.c http_sim.c webchat_sim.c
     shims/idf_shim.c shims/nvs_shim.c shims/sdpath.c wifi_stub.c
     coproc_stub.c vendor_stub.c update_stub.c
     ${LVGL_SRC_ALL} ${APP_SRC} ${OS_SRC} ${SVC_SRC} ${MISC_SRC}

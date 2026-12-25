@@ -1,5 +1,21 @@
-# Webchat integration checkpoint
+# Aether Chat integration
 
-The WebSocket text handler now queues text to Aether's existing `svc_mesh_send_text()` on channel 0 only after `webchat_mesh_ready()` verifies the runtime driver name and configured state. A successful queue operation appends an audit record to `/sdcard/Aether/webchat.log`. This means **queued**, not transmitted or acknowledged. No raw SX1262/LR2021 registers are touched by the web server.
+Aether Chat is registered as the built-in `webchat` app and appears in the
+launcher. Its LVGL screen shows the P4 network address, connected WebSocket
+phone count, and recent incoming and outgoing channel 0 messages from the
+active mesh profile. Pair phone opens the shared QR-code view.
 
-Outstanding: expose the opt-in `webchat_pair_begin()` action in a screen, call `os_codeview_show(url, ...)` from the LVGL/UI thread, monitor network disconnects, and bridge radio RX/history updates back to WebSocket clients using synchronized mesh snapshots. Existing Meshtastic history remains in `/sdcard/Meshtastic/messages.txt`. Factory ESP32-C6 compatibility is unverified. No firmware build or hardware test has been performed. Do not flash this branch as production firmware.
+The app starts the existing webchat pairing runtime only after an explicit
+user action. The existing HTTP server handles the browser page and message
+send path; `webchat_lifecycle` monitors network changes and fans mesh history
+out through the existing bridge. The app stops its pairing session when it is
+closed. No second HTTP server or direct radio driver was added.
+
+The web endpoint queues text through `svc_mesh_send_text()` only when the
+active mesh radio is configured and supported. A queued message is not
+confirmation of transmission or delivery. Audit records, when the card is
+mounted, remain separate from Meshtastic message history.
+
+The implementation changes only the P4 firmware and simulator. It does not
+change the ESP32-C6 firmware or partition table. Firmware build and hardware
+validation are still required.
