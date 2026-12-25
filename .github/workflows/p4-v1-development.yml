@@ -1,0 +1,79 @@
+name: P4 V1 development firmware
+
+on:
+  push:
+    branches:
+      - dev/p4-v1-webchat-lora
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p4-v1-dev-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware-v1:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Trust checkout and initialize submodules
+        shell: bash
+        run: |
+          git config --global --add safe.directory '*'
+          git submodule update --init --recursive
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build complete V1 firmware using Aether build system
+        shell: bash
+        run: |
+          set -o pipefail
+          node tools/buildsys/build-all.mjs --only t_display_p4 2>&1 | tee build.log
+      - name: Check compiler warnings
+        shell: bash
+        run: node tools/ci/check-warnings.mjs build.log
+      - name: Upload firmware and build log (including on failure)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: p4-v1-development-${{ github.run_number }}
+          path: |
+            dist/
+            build.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  host-tests:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - run: git config --global --add safe.directory '*'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends cmake make python3-pil
+      - name: Host unit tests
+        shell: bash
+        run: |
+          set -o pipefail
+          test/host/run.sh 2>&1 | tee host-tests.log
+      - name: Upload host test log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: p4-v1-host-tests-${{ github.run_number }}
+          path: host-tests.log
+          if-no-files-found: warn
