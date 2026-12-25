@@ -71,7 +71,7 @@ esp_err_t webchat_start(char *url, unsigned capacity, const char *ipv4)
     uint8_t bytes[16]; esp_fill_random(bytes, sizeof(bytes));
     for (unsigned i = 0; i < 16; i++) snprintf(secret + i * 2, 3, "%02x", bytes[i]);
     expires = esp_timer_get_time() + 300000000LL;
-    int n = snprintf(url, capacity, "<scrubbed-url-domain>", a, b, c, d, secret);
+    int n = snprintf(url, capacity, "http://%u.%u.%u.%u/chat?token=%s", a, b, c, d, secret);
     if (n < 0 || (unsigned)n >= capacity) { memset(secret, 0, sizeof(secret)); expires = 0; return ESP_ERR_INVALID_SIZE; }
     httpd_config_t config = HTTPD_DEFAULT_CONFIG(); config.server_port = 80;
     esp_err_t err = httpd_start(&server, &config);
