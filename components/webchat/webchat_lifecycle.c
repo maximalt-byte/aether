@@ -1,5 +1,6 @@
 #include "webchat_lifecycle.h"
 #include "webchat_runtime.h"
+#include "webchat_bridge.h"
 #include "os_codeview.h"
 #include "svc_net.h"
 #include "lvgl.h"
@@ -21,7 +22,10 @@ static void network_tick(lv_timer_t *t)
         paired = false;
         return;
     }
-    if (paired) return;
+    if (paired) {
+        webchat_bridge_tick();
+        return;
+    }
     char url[128];
     esp_err_t err = webchat_pair_begin(url, sizeof(url));
     if (err != ESP_OK) {
@@ -29,8 +33,7 @@ static void network_tick(lv_timer_t *t)
         return;
     }
     paired = true;
-    /* The timer runs on LVGL's task; the QR view must not be pushed from HTTP workers. */
-    os_codeview_show(url, "Aether Chat", "Scan on the same Wi-Fi network");
+    os_codeview_show(url, "Aether Chat", "Scan on the same local network");
 }
 
 void webchat_lifecycle_start(void)

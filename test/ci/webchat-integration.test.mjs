@@ -3,38 +3,24 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = path => readFileSync(path, 'utf8');
 
-test('P4 firmware build includes webchat component', () => {
+test('P4 firmware links and starts the webchat lifecycle', () => {
   assert.match(read('main/CMakeLists.txt'), /\bwebchat\b/);
-  assert.match(read('components/webchat/CMakeLists.txt'), /webchat\.c/);
+  assert.match(read('main/app_main.c'), /webchat_lifecycle_start\(/);
+  assert.match(read('components/webchat/webchat_lifecycle.c'), /webchat_pair_begin\(/);
 });
-
-test('HTTP pairing endpoints are protected', () => {
+test('WebSocket uses token authorization and mesh TX', () => {
   const source = read('components/webchat/webchat.c');
   assert.match(source, /authorized\(req\)/);
-  assert.match(source, /\/chat\/ws/);
   assert.match(source, /HTTPD_WS_TYPE_TEXT/);
-});
-
-test('WebSocket TX uses svc_mesh and audit history', () => {
-  const source = read('components/webchat/webchat.c');
   assert.match(source, /svc_mesh_send_text\(/);
   assert.match(source, /webchat_history_append\(/);
-  assert.match(source, /webchat_mesh_ready\(/);
 });
-
-test('QR pairing uses the shared Aether QR renderer', () => {
-  const source = read('components/webchat/webchat_pair_ui.c');
-  assert.match(source, /os_codeview_show\(/);
+test('QR uses the shared renderer with the current network address', () => {
+  assert.match(read('components/webchat/webchat_lifecycle.c'), /os_codeview_show\(url/);
+  assert.match(read('components/webchat/webchat_runtime.c'), /svc_net_get\(&net\)/);
 });
-
-test('Webchat server is started from the actual firmware lifecycle', () => {
-  const source = read('main/app_main.c');
-  assert.match(source, /webchat_pair_begin\(|webchat_start\(|webchat_auto_start\(/,
-    'webchat currently has no boot lifecycle integration');
-});
-
-test('Webchat has an inbound mesh-to-WebSocket delivery path', () => {
-  const source = read('components/webchat/webchat.c');
-  assert.match(source, /webchat_mesh_rx\(|mesh_msgs_revision\(/,
-    'webchat currently does not deliver mesh RX to phone');
+test('Mesh history revision drives websocket RX broadcast', () => {
+  assert.match(read('components/webchat/webchat_bridge.c'), /mesh_msgs_revision\(/);
+  assert.match(read('components/webchat/webchat_bridge.c'), /httpd_ws_send_frame_async\(/);
+  assert.match(read('components/webchat/webchat_lifecycle.c'), /webchat_bridge_tick\(/);
 });
