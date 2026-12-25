@@ -158,9 +158,10 @@ static void websocket_event(void *handler_args, esp_event_base_t base,
 
 void webchat_remote_start(void)
 {
-#if CONFIG_AETHER_WEBCHAT_CLOUD_ENABLED
-    if (s_client || !CONFIG_AETHER_WEBCHAT_CLOUD_URL[0]) {
-        if (!CONFIG_AETHER_WEBCHAT_CLOUD_URL[0]) s_status = WEBCHAT_REMOTE_DISABLED;
+    if (!CONFIG_AETHER_WEBCHAT_CLOUD_ENABLED ||
+        s_client || !CONFIG_AETHER_WEBCHAT_CLOUD_URL[0]) {
+        if (!CONFIG_AETHER_WEBCHAT_CLOUD_ENABLED ||
+            !CONFIG_AETHER_WEBCHAT_CLOUD_URL[0]) s_status = WEBCHAT_REMOTE_DISABLED;
         return;
     }
     if (credentials_load() != ESP_OK) {
@@ -199,9 +200,6 @@ void webchat_remote_start(void)
         s_client = NULL;
         s_status = WEBCHAT_REMOTE_ERROR;
     }
-#else
-    s_status = WEBCHAT_REMOTE_DISABLED;
-#endif
 }
 
 void webchat_remote_stop(void)
@@ -217,15 +215,16 @@ void webchat_remote_stop(void)
 
 void webchat_remote_poll(void)
 {
-#if CONFIG_AETHER_WEBCHAT_CLOUD_ENABLED
+    if (!CONFIG_AETHER_WEBCHAT_CLOUD_ENABLED ||
+        !CONFIG_AETHER_WEBCHAT_CLOUD_URL[0]) {
+        s_status = WEBCHAT_REMOTE_DISABLED;
+        return;
+    }
     if (!ethernet_available()) {
         if (s_client) webchat_remote_stop();
         return;
     }
     if (!s_client) webchat_remote_start();
-#else
-    s_status = WEBCHAT_REMOTE_DISABLED;
-#endif
 }
 
 webchat_remote_status_t webchat_remote_status(void)
@@ -240,9 +239,7 @@ size_t webchat_remote_phone_count(void)
 
 esp_err_t webchat_remote_pair_begin(char *url, size_t capacity)
 {
-#if !CONFIG_AETHER_WEBCHAT_CLOUD_ENABLED
-    return ESP_ERR_NOT_SUPPORTED;
-#else
+    if (!CONFIG_AETHER_WEBCHAT_CLOUD_ENABLED) return ESP_ERR_NOT_SUPPORTED;
     if (!url || capacity < 64 || !CONFIG_AETHER_WEBCHAT_CLOUD_URL[0]) {
         return ESP_ERR_INVALID_ARG;
     }
@@ -277,7 +274,6 @@ esp_err_t webchat_remote_pair_begin(char *url, size_t capacity)
     int n = snprintf(url, capacity, "%s/pair/%s?token=%s",
                      https_url, s_pair_code, s_pair_token);
     return n >= 0 && (size_t)n < capacity ? ESP_OK : ESP_ERR_INVALID_SIZE;
-#endif
 }
 
 esp_err_t webchat_remote_send_message(const char *text, bool outgoing)
