@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aether mobile chat</title>
+<style>body{font:16px system-ui;background:#101827;color:#fff;max-width:640px;margin:auto;padding:1rem}input,button{font:inherit;padding:.7rem;border-radius:.5rem}input{background:#fff;color:#111;width:65%}button{background:#4de0bc;color:#10201a;border:0}#messages{min-height:12rem;white-space:pre-wrap;overflow-wrap:anywhere}p{border-bottom:1px solid #334155;padding:.5rem}</style>
+<h1>Aether chat</h1><p id="status" role="status">Not connected</p><div id="messages" aria-live="polite"></div><form id="send"><label for="text">Message</label><br><input id="text" maxlength="200" autocomplete="off" required><button>Send</button></form>
+<script>
+'use strict';
+const status=document.getElementById('status'), messages=document.getElementById('messages'), form=document.getElementById('send'), text=document.getElementById('text');
+let socket, retry;
+const params=new URLSearchParams(location.search), token=params.get('token');
+function connect(){if(!token){status.textContent='Pairing token missing. Scan the QR code on your device.';return;}
+ const proto=location.protocol==='https:'?'wss:':'ws:';
+ socket=new WebSocket(proto+'//'+location.host+'/chat/ws?token='+encodeURIComponent(token));
+ socket.onopen=()=>{status.textContent='Connected';};
+ socket.onclose=()=>{status.textContent='Disconnected. Reconnecting…';retry=setTimeout(connect,2500);};
+ socket.onerror=()=>{status.textContent='Connection error';};
+ socket.onmessage=e=>{let data;try{data=JSON.parse(e.data)}catch{return}if(typeof data.text!=='string')return;const p=document.createElement('p');p.textContent=(data.from||'Device')+': '+data.text;messages.append(p);if(messages.childElementCount>100)messages.firstElementChild.remove();};
+}
+form.addEventListener('submit',e=>{e.preventDefault();if(!socket||socket.readyState!==WebSocket.OPEN)return;const value=text.value.trim();if(!value)return;socket.send(JSON.stringify({type:'text',text:value}));text.value='';});
+connect();
+</script></html>
