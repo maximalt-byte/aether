@@ -10,5 +10,12 @@
   "T_PHONE_COUNT": "%u telefono/i connesso/i",
   "T_PHONE_STATUS_ERROR": "Stato del telefono non disponibile",
   "T_QR_CAPTION": "Scansiona sulla stessa rete locale",
-  "T_SHOW_QR": "Mostra QR di abbinamento"
+  "T_REMOTE_CONNECTED": "Remoto connesso; %u telefono/i",
+  "T_REMOTE_CONNECTING": "Connessione remota...",
+  "T_REMOTE_DISABLED": "Relay remoto disabilitato",
+  "T_REMOTE_ERROR": "Relay remoto disconnesso",
+  "T_REMOTE_PAIRING_UNAVAILABLE": "Abbinamento remoto non disponibile; controlla Ethernet",
+  "T_REMOTE_QR_CAPTION": "Scansiona ovunque con dati mobili o Wi-Fi",
+  "T_SHOW_QR": "Mostra QR locale",
+  "T_SHOW_REMOTE_QR": "Mostra QR remoto"
 }

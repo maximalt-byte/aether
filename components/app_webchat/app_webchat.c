@@ -15,6 +15,7 @@
 #include "webchat.h"
 #include "webchat_pair_ui.h"
 #include "webchat_runtime.h"
+#include "webchat_remote.h"
 
 #include "app_webchat_i18n_T.inc"
 
@@ -22,6 +23,7 @@
 
 static lv_obj_t *s_network;
 static lv_obj_t *s_phone;
+static lv_obj_t *s_remote;
 static lv_obj_t *s_messages;
 static lv_obj_t *s_error;
 static lv_timer_t *s_timer;
@@ -111,6 +113,20 @@ static void refresh_status(void)
         snprintf(text, sizeof(text), T(T_PHONE_COUNT), (unsigned)clients);
         lv_label_set_text(s_phone, text);
     }
+
+    webchat_remote_status_t remote = webchat_remote_status();
+    size_t remote_phones = webchat_remote_phone_count();
+    if (remote == WEBCHAT_REMOTE_CONNECTED) {
+        char text[80];
+        snprintf(text, sizeof(text), T(T_REMOTE_CONNECTED), (unsigned)remote_phones);
+        lv_label_set_text(s_remote, text);
+    } else if (remote == WEBCHAT_REMOTE_CONNECTING) {
+        lv_label_set_text(s_remote, T(T_REMOTE_CONNECTING));
+    } else if (remote == WEBCHAT_REMOTE_ERROR) {
+        lv_label_set_text(s_remote, T(T_REMOTE_ERROR));
+    } else {
+        lv_label_set_text(s_remote, T(T_REMOTE_DISABLED));
+    }
 }
 
 static void refresh_tick(lv_timer_t *timer)
@@ -128,6 +144,17 @@ static void pairing_clicked(lv_event_t *event)
     if (err != ESP_OK) {
         lv_label_set_text(s_error, T(T_PAIRING_UNAVAILABLE));
         return;
+    }
+
+    static void remote_pairing_clicked(lv_event_t *event)
+    {
+        (void)event;
+        esp_err_t err = webchat_show_remote_pair_qr(T(T_NAME), T(T_REMOTE_QR_CAPTION));
+        if (err != ESP_OK) {
+            lv_label_set_text(s_error, T(T_REMOTE_PAIRING_UNAVAILABLE));
+            return;
+        }
+        lv_label_set_text(s_error, "");
     }
     lv_label_set_text(s_error, "");
 }
@@ -149,6 +176,7 @@ static void on_create(lv_obj_t *root)
 
     s_network = status_label(root);
     s_phone = status_label(root);
+    s_remote = status_label(root);
 
     lv_obj_t *pair = lv_button_create(root);
     lv_obj_set_width(pair, LV_PCT(100));
@@ -158,6 +186,15 @@ static void on_create(lv_obj_t *root)
     lv_label_set_text(pair_label, T(T_SHOW_QR));
     lv_obj_set_style_text_font(pair_label, &aether_font_16, LV_PART_MAIN);
     lv_obj_center(pair_label);
+
+    lv_obj_t *remote_pair = lv_button_create(root);
+    lv_obj_set_width(remote_pair, LV_PCT(100));
+    lv_obj_set_height(remote_pair, OS_ROW_MIN);
+    lv_obj_add_event_cb(remote_pair, remote_pairing_clicked, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *remote_pair_label = lv_label_create(remote_pair);
+    lv_label_set_text(remote_pair_label, T(T_SHOW_REMOTE_QR));
+    lv_obj_set_style_text_font(remote_pair_label, &aether_font_16, LV_PART_MAIN);
+    lv_obj_center(remote_pair_label);
 
     s_error = status_label(root);
 
@@ -183,6 +220,7 @@ static void on_destroy(void)
     webchat_pair_end();
     s_network = NULL;
     s_phone = NULL;
+    s_remote = NULL;
     s_messages = NULL;
     s_error = NULL;
     s_revision = UINT32_MAX;

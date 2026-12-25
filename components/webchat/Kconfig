@@ -1,0 +1,17 @@
+menu "Aether Webchat remote relay"
+
+config AETHER_WEBCHAT_CLOUD_ENABLED
+    bool "Enable outbound Aether Chat cloud relay"
+    default n
+    help
+        Connect the P4 to a managed Aether Chat WebSocket relay over Ethernet.
+        The URL must use wss:// and include the relay WebSocket path.
+
+config AETHER_WEBCHAT_CLOUD_URL
+    string "Aether Chat cloud WebSocket URL"
+    depends on AETHER_WEBCHAT_CLOUD_ENABLED
+    default ""
+    help
+        Example: wss://chat.example.com/v1/ws
+
+endmenu

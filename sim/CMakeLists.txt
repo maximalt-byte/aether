@@ -153,6 +153,9 @@ list(FILTER SVC_SRC EXCLUDE REGEX "svc_vendor/svc_vendor\\.c$")
 # mesh_phy(), so leaving this out is a duplicate-symbol link error rather than a
 # silent wrong choice -- which is the way round it should fail.
 list(FILTER MISC_SRC EXCLUDE REGEX "meshtastic/mesh_phy_board\\.c$")
+# The real P4 remote relay uses ESP-IDF WebSocket/NVS components. The host
+# simulator keeps the native app and local webchat API, with a stand-in status.
+list(FILTER MISC_SRC EXCLUDE REGEX "components/webchat/webchat_remote\\.c$")
 
 # tools/apps/build-app.py builds an app for the simulator with the flags the
 # simulator's own sources get, read from compile_commands.json.

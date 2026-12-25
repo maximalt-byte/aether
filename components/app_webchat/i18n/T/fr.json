@@ -10,5 +10,12 @@
   "T_PHONE_COUNT": "%u téléphone(s) connecté(s)",
   "T_PHONE_STATUS_ERROR": "État du téléphone indisponible",
   "T_QR_CAPTION": "Scannez sur le même réseau local",
-  "T_SHOW_QR": "Afficher le QR de jumelage"
+  "T_REMOTE_CONNECTED": "À distance connecté; %u téléphone(s)",
+  "T_REMOTE_CONNECTING": "Connexion à distance...",
+  "T_REMOTE_DISABLED": "Relais distant désactivé",
+  "T_REMOTE_ERROR": "Relais distant déconnecté",
+  "T_REMOTE_PAIRING_UNAVAILABLE": "Jumelage distant indisponible; vérifiez Ethernet",
+  "T_REMOTE_QR_CAPTION": "Scanner de partout avec les données mobiles ou le Wi-Fi",
+  "T_SHOW_QR": "Afficher le QR local",
+  "T_SHOW_REMOTE_QR": "Afficher le QR distant"
 }

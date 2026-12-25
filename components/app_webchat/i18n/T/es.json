@@ -10,5 +10,12 @@
   "T_PHONE_COUNT": "%u teléfono(s) conectado(s)",
   "T_PHONE_STATUS_ERROR": "Estado del teléfono no disponible",
   "T_QR_CAPTION": "Escanea en la misma red local",
-  "T_SHOW_QR": "Mostrar QR de emparejamiento"
+  "T_REMOTE_CONNECTED": "Remoto conectado; %u teléfono(s)",
+  "T_REMOTE_CONNECTING": "Conectando remoto...",
+  "T_REMOTE_DISABLED": "Relé remoto desactivado",
+  "T_REMOTE_ERROR": "Relé remoto desconectado",
+  "T_REMOTE_PAIRING_UNAVAILABLE": "Emparejamiento remoto no disponible; revisa Ethernet",
+  "T_REMOTE_QR_CAPTION": "Escanear desde cualquier lugar con datos móviles o Wi-Fi",
+  "T_SHOW_QR": "Mostrar QR local",
+  "T_SHOW_REMOTE_QR": "Mostrar QR remoto"
 }

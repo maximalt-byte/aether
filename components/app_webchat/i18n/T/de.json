@@ -10,5 +10,12 @@
   "T_PHONE_COUNT": "%u Telefon(e) verbunden",
   "T_PHONE_STATUS_ERROR": "Telefonstatus nicht verfügbar",
   "T_QR_CAPTION": "Im selben lokalen Netzwerk scannen",
-  "T_SHOW_QR": "Kopplungs-QR anzeigen"
+  "T_REMOTE_CONNECTED": "Remote verbunden; %u Telefon(e)",
+  "T_REMOTE_CONNECTING": "Remote verbindet...",
+  "T_REMOTE_DISABLED": "Remote-Relais deaktiviert",
+  "T_REMOTE_ERROR": "Remote-Relais getrennt",
+  "T_REMOTE_PAIRING_UNAVAILABLE": "Remote-Kopplung nicht verfügbar; Ethernet prüfen",
+  "T_REMOTE_QR_CAPTION": "Mit mobilen Daten oder WLAN von überall scannen",
+  "T_SHOW_QR": "Lokalen Kopplungs-QR anzeigen",
+  "T_SHOW_REMOTE_QR": "Remote-Kopplungs-QR anzeigen"
 }

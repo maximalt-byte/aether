@@ -16,4 +16,9 @@ jobs:
         with:
           node-version: 22
       - name: Verify chat source wiring
-        run: node --test test/ci/webchat-integration.test.mjs
+        run: node --test test/ci/webchat-integration.test.mjs test/ci/webchat-build-config.test.mjs
+      - name: Test managed cloud relay
+        working-directory: cloud/aether-chat-backend
+        run: |
+          npm ci
+          npm test

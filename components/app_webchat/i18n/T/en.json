@@ -10,5 +10,12 @@
   "T_PHONE_COUNT": "%u phone(s) connected",
   "T_PHONE_STATUS_ERROR": "Phone status unavailable",
   "T_QR_CAPTION": "Scan on the same local network",
-  "T_SHOW_QR": "Show pairing QR"
+  "T_REMOTE_CONNECTED": "Remote connected; %u phone(s)",
+  "T_REMOTE_CONNECTING": "Remote connecting...",
+  "T_REMOTE_DISABLED": "Remote relay disabled",
+  "T_REMOTE_ERROR": "Remote relay disconnected",
+  "T_REMOTE_PAIRING_UNAVAILABLE": "Remote pairing unavailable; check Ethernet",
+  "T_REMOTE_QR_CAPTION": "Scan from anywhere with mobile data or Wi-Fi",
+  "T_SHOW_QR": "Show local pairing QR",
+  "T_SHOW_REMOTE_QR": "Show remote pairing QR"
 }

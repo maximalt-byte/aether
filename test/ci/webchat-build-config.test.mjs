@@ -17,3 +17,9 @@ test('Firmware dependency graph includes webchat and HTTP server', () => {
   assert.match(source('main/CMakeLists.txt'), /\bwebchat\b/);
   assert.match(source('components/webchat/CMakeLists.txt'), /esp_http_server/);
 });
+test('P4 remote relay is configured as an optional outbound WSS client', () => {
+  assert.match(source('components/webchat/Kconfig'), /AETHER_WEBCHAT_CLOUD_ENABLED/);
+  assert.match(source('components/webchat/Kconfig'), /AETHER_WEBCHAT_CLOUD_URL/);
+  assert.match(source('components/webchat/CMakeLists.txt'), /esp_websocket_client/);
+  assert.match(source('components/webchat/CMakeLists.txt'), /esp-tls/);
+});

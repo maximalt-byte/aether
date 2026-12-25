@@ -42,3 +42,28 @@ test('Mesh history revision drives websocket RX broadcast', () => {
   assert.match(read('components/webchat/webchat_bridge.c'), /httpd_ws_send_frame_async\(/);
   assert.match(read('components/webchat/webchat_lifecycle.c'), /webchat_bridge_tick\(/);
 });
+
+test('Native app preserves local pairing and exposes remote relay status', () => {
+  const app = read('components/app_webchat/app_webchat.c');
+  assert.match(app, /webchat_show_pair_qr/);
+  assert.match(app, /webchat_show_remote_pair_qr/);
+  assert.match(app, /webchat_remote_status\(/);
+  assert.match(app, /webchat_remote_phone_count\(/);
+});
+test('P4 remote relay uses TLS WebSockets, Ethernet, NVS credentials and reconnect', () => {
+  const source = read('components/webchat/webchat_remote.c');
+  assert.match(source, /WEBSOCKET_TRANSPORT_OVER_SSL/);
+  assert.match(source, /esp_crt_bundle_attach/);
+  assert.match(source, /svc_net_eth_status/);
+  assert.match(source, /nvs_open/);
+  assert.match(source, /reconnect_timeout_ms/);
+  assert.match(source, /remote_send_json/);
+});
+test('Cloud relay provides secure pair claim and phone/device WebSocket relay', () => {
+  const source = read('cloud/aether-chat-backend/server.js');
+  assert.match(source, /\/v1\/pairings/);
+  assert.match(source, /timingSafeEqual/);
+  assert.match(source, /role=phone/);
+  assert.match(source, /role === "device"/);
+  assert.match(source, /PAIR_TTL_MS/);
+});
