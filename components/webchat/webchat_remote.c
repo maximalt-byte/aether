@@ -20,6 +20,13 @@
 #include "webchat_history.h"
 #include "webchat_runtime.h"
 
+#ifndef CONFIG_AETHER_WEBCHAT_CLOUD_ENABLED
+#define CONFIG_AETHER_WEBCHAT_CLOUD_ENABLED 0
+#endif
+#ifndef CONFIG_AETHER_WEBCHAT_CLOUD_URL
+#define CONFIG_AETHER_WEBCHAT_CLOUD_URL ""
+#endif
+
 #define TAG "webchat_remote"
 #define NVS_NAMESPACE "webchat_remote"
 #define DEVICE_ID_LEN 16
