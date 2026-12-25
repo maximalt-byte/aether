@@ -1,0 +1,19 @@
+name: P4 V1 chat integration checks
+on:
+  push:
+    branches: [dev/p4-v1-webchat-lora]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Verify chat source wiring
+        run: node --test test/ci/webchat-integration.test.mjs
