@@ -9,9 +9,6 @@ on:
 permissions:
   contents: read
 
-# No workflow-level concurrency group: each commit should finish its build.
-# cancel-in-progress: false alone would still replace older pending runs.
-
 jobs:
   firmware-v1:
     runs-on: ubuntu-latest
@@ -34,10 +31,24 @@ jobs:
         run: |
           set -o pipefail
           node tools/buildsys/build-all.mjs --only t_display_p4 2>&1 | tee build.log
+      - name: Diagnose firmware size
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '=== Partition and size warnings ==='
+            grep -inE 'partition|free space|size|overflow' build.log | tail -n 100 || true
+            echo '=== Firmware binaries ==='
+            find dist -type f -name '*.bin' -exec ls -lh {} \; 2>/dev/null || true
+            echo '=== Available ESP-IDF size reports ==='
+            find . -type f -name 'project_description.json' -not -path './managed_components/*' -print 2>/dev/null | head -n 20 || true
+            echo '=== Size analysis guidance ==='
+            echo 'Keep partition warnings enabled. Inspect build.log and compare app binary size against the smallest app partition before flashing.'
+          } | tee firmware-size-report.txt
       - name: Check compiler warnings
         shell: bash
         run: node tools/ci/check-warnings.mjs build.log
-      - name: Upload firmware and build log (including on failure)
+      - name: Upload firmware, size report and build log (including on failure)
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -45,6 +56,7 @@ jobs:
           path: |
             dist/
             build.log
+            firmware-size-report.txt
           if-no-files-found: warn
           retention-days: 14
 
