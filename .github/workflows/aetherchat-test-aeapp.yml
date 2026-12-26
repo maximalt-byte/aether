@@ -22,21 +22,22 @@ jobs:
           . "$IDF_PATH/export.sh" >/dev/null
           node tools/buildsys/build-all.mjs --only t_display_p4
           python3 tools/apps/make-sdk.py build_t_display_p4 build_sdk
-      - name: Compile and sign AetherChat test package
+      - name: Compile and sign AetherChat package
         shell: bash
+        env:
+          AETHER_APP_KEY: ${{ secrets.AETHERCHAT_SIGNING_KEY }}
         run: |
           set -euo pipefail
           . "$IDF_PATH/export.sh" >/dev/null
+          if [ -z "$AETHER_APP_KEY" ]; then echo 'Missing AETHERCHAT_SIGNING_KEY secret'; exit 1; fi
           mkdir -p build_aetherchat packages
           python3 tools/apps/build-app.py build_sdk build_aetherchat/app.elf apps/aetherchat/src/aetherchat.c --api 1.4
           cp apps/aetherchat/manifest.json build_aetherchat/manifest.json
-          python3 tools/apps/aeapp.py keygen build_aetherchat/test.secret
-          python3 tools/apps/aeapp.py pack build_aetherchat packages/aetherchat.aeapp --key build_aetherchat/test.secret
-          python3 tools/apps/aeapp.py verify packages/aetherchat.aeapp
+          python3 tools/apps/aeapp.py pack build_aetherchat packages/aetherchat.aeapp
+          python3 tools/apps/aeapp.py verify packages/aetherchat.aeapp --trust d03db7d32249afda16e9108b0dcc9751020a405d0c87ab88523f8339d5fe9f85
           python3 tools/apps/aeapp.py list packages/aetherchat.aeapp
-          echo 'WARNING: Test key is NOT trusted by device firmware.'
       - uses: actions/upload-artifact@v4
         with:
-          name: AetherChat-test-aeapp
+          name: AetherChat-trusted-aeapp
           path: packages/aetherchat.aeapp
           if-no-files-found: error
