@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [dev/network-tools-aeapp]
-    paths: ['apps/nettools/**', '.github/workflows/nettools-aeapp.yml']
+    paths: ['apps/nettools/**', '.github/workflows/nettools-aeapp.yml', 'docs/NETTOOLS-V1-REQUIREMENTS.md']
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,18 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Report V1 capability status
+        shell: bash
+        run: |
+          {
+            echo '# Network Tools V1 feature status'
+            echo 'HTTPS connectivity: implemented (hardware test pending)'
+            echo 'Ping: not implemented; requires additional SDK API'
+            echo 'DNS diagnostic: not implemented; requires additional SDK API'
+            echo 'LAN scanner: not implemented; requires additional SDK API'
+            echo 'Throughput speed test: not implemented; requires streaming API and test server'
+            echo 'A green build does NOT mean the four missing features work.'
+          } | tee nettools-capabilities.txt
       - name: Build matching SDK
         shell: bash
         run: |
@@ -45,5 +57,7 @@ jobs:
         if: always()
         with:
           name: network-tools-aeapp-${{ github.run_number }}
-          path: packages/nettools.aeapp
+          path: |
+            packages/nettools.aeapp
+            nettools-capabilities.txt
           if-no-files-found: warn
