@@ -1,0 +1,1 @@
+{"id":"nettools","version":"0.1.0","api":"1.7","name":{"en":"Network Tools"},"description":{"en":"HTTPS connectivity check"},"color":"#1976a3","category":"utilities","requires":[],"uses":["internet"]}

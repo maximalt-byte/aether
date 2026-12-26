@@ -1,0 +1,44 @@
+name: Network Tools AEAPP
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/network-tools-aeapp]
+    paths: ['apps/nettools/**', '.github/workflows/nettools-aeapp.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Build matching SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory '*'
+          git submodule update --init --recursive
+          . "$IDF_PATH/export.sh" >/dev/null
+          node tools/buildsys/build-all.mjs --only t_display_p4
+          python3 tools/apps/make-sdk.py build_t_display_p4 build_sdk
+      - name: Build and sign AEAPP
+        shell: bash
+        env:
+          AETHER_APP_KEY: ${{ secrets.AETHERCHAT_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          . "$IDF_PATH/export.sh" >/dev/null
+          test -n "$AETHER_APP_KEY" || { echo 'Signing secret missing'; exit 1; }
+          mkdir -p build_nettools packages
+          python3 tools/apps/build-app.py build_sdk build_nettools/app.elf apps/nettools/src/nettools.c --api 1.7
+          cp apps/nettools/manifest.json build_nettools/manifest.json
+          python3 tools/apps/aeapp.py pack build_nettools packages/nettools.aeapp
+          python3 tools/apps/aeapp.py verify packages/nettools.aeapp --trust d03db7d32249afda16e9108b0dcc9751020a405d0c87ab88523f8339d5fe9f85
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: network-tools-aeapp-${{ github.run_number }}
+          path: packages/nettools.aeapp
+          if-no-files-found: warn
