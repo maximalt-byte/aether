@@ -1,0 +1,51 @@
+name: Aether Ethernet Tools v1
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/p4-v1-webchat-lora]
+    paths:
+      - 'components/nettools_v1/**'
+      - 'test/nettools_v1_summary_test.c'
+      - '.github/workflows/nettools-v1.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  model-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test Ethernet status formatting
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic test/nettools_v1_summary_test.c -o /tmp/nettools-v1-test
+          /tmp/nettools-v1-test
+
+  firmware-build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Build P4 V1 firmware
+        shell: bash
+        run: |
+          set -o pipefail
+          git config --global --add safe.directory '*'
+          git submodule update --init --recursive
+          node tools/buildsys/build-all.mjs --only t_display_p4 2>&1 | tee nettools-v1-build.log
+      - name: Upload build log and firmware
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nettools-v1-${{ github.run_number }}
+          path: |
+            nettools-v1-build.log
+            dist/t_display_p4/
+          if-no-files-found: warn
