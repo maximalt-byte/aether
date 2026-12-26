@@ -14,12 +14,14 @@ static void refresh_state(lv_timer_t *timer)
     os_http_t result = {.size = sizeof(result)};
     if (os_http_result(&result)) {
         char text[100];
-        snprintf(text, sizeof(text), "HTTPS response: %d (%u bytes)", (int)result.status, (unsigned)result.len);
+        snprintf(text, sizeof(text), "HTTPS OK: %d (%u bytes)", result.status, (unsigned)result.len);
         lv_label_set_text(status_label, text);
         os_http_stop();
         busy = false;
     } else if (result.state != OS_HTTP_BUSY) {
-        lv_label_set_text(status_label, "HTTPS request failed or network unavailable");
+        char text[100];
+        snprintf(text, sizeof(text), "HTTPS failed (state %d, HTTP %d)", (int)result.state, result.status);
+        lv_label_set_text(status_label, text);
         os_http_stop();
         busy = false;
     }
@@ -30,7 +32,10 @@ static void check_clicked(lv_event_t *event)
 {
     (void)event;
     if (busy) return;
-    os_http_get("https://<scrubbed-url-domain>", 4096);
+    if (!os_http_get("https://<scrubbed-url-domain>", 4096)) {
+        lv_label_set_text(status_label, "Could not start HTTPS test");
+        return;
+    }
     busy = true;
     lv_label_set_text(status_label, "Checking HTTPS connectivity...");
     lv_obj_add_state(check_button, LV_STATE_DISABLED);
