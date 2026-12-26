@@ -20,11 +20,26 @@ jobs:
       - name: Build isolated P4 ESP-Hosted probe
         shell: bash
         run: |
-          set -eo pipefail
+          set -o pipefail
           git config --global --add safe.directory '*'
-          cd experiments/factory-c6-hosted
-          idf.py set-target esp32p4
-          idf.py build 2>&1 | tee "$GITHUB_WORKSPACE/factory-c6-hosted-build.log"
+          LOG="$GITHUB_WORKSPACE/factory-c6-hosted-build.log"
+          {
+            set -e
+            echo 'Initializing ESP-IDF environment'
+            if [ -f /opt/esp/idf/export.sh ]; then
+              . /opt/esp/idf/export.sh
+            elif [ -n "${IDF_PATH:-}" ] && [ -f "$IDF_PATH/export.sh" ]; then
+              . "$IDF_PATH/export.sh"
+            else
+              echo 'ERROR: ESP-IDF export.sh not found'
+              exit 1
+            fi
+            command -v idf.py
+            idf.py --version
+            cd "$GITHUB_WORKSPACE/experiments/factory-c6-hosted"
+            idf.py set-target esp32p4
+            idf.py build
+          } 2>&1 | tee "$LOG"
       - name: Upload build log and P4-only probe binary
         if: always()
         uses: actions/upload-artifact@v7
