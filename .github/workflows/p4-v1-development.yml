@@ -9,9 +9,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: p4-v1-dev-${{ github.ref }}
-  cancel-in-progress: true
+# No workflow-level concurrency group: each commit should finish its build.
+# cancel-in-progress: false alone would still replace older pending runs.
 
 jobs:
   firmware-v1:
