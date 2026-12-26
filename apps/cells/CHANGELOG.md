@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/maximalt-byte/aether/compare/app-cells-v0.2.0...app-cells-v0.3.0) (2026-12-26)
+
+
+### Features
+
+* **cells:** add the cell scanner external app ([#66](https://github.com/maximalt-byte/aether/issues/66)) ([50e75d4](https://github.com/maximalt-byte/aether/commit/50e75d4ae0f6e2ab2c19ebabd6121ec1704c3065))
+* **cells:** show a search's progress in the middle until the first cell ([#78](https://github.com/maximalt-byte/aether/issues/78)) ([163e5a1](https://github.com/maximalt-byte/aether/commit/163e5a145cee3d9bba54b484139f67ae0cabdc68))
+
+
+### Bug fixes
+
+* **cells:** find cells with every radio off and a crystal far off ([#76](https://github.com/maximalt-byte/aether/issues/76)) ([27f4d8b](https://github.com/maximalt-byte/aether/commit/27f4d8b2340600dc35bb991464cb354a77ea9c0c))
+
 ## [0.2.0](https://github.com/avelad/aether/compare/app-cells-v0.1.0...app-cells-v0.2.0) (2026-12-23)
 
 
