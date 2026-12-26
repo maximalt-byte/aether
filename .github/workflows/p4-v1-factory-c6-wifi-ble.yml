@@ -1,0 +1,97 @@
+name: P4 V1 factory C6 Wi-Fi BLE build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dev/p4-v1-webchat-lora
+    paths:
+      - '.github/workflows/p4-v1-factory-c6-wifi-ble.yml'
+      - 'components/coproc/**'
+      - 'components/svc_net/**'
+      - 'components/svc_netscan/**'
+      - 'components/app_wifi/**'
+      - 'components/app_ble/**'
+      - 'components/app_settings/**'
+      - 'components/svc_scan/**'
+      - 'main/**'
+      - 'sdkconfig.defaults*'
+      - 'tools/buildsys/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: factory-c6-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    name: Build ESP32-P4 V1 firmware (no C6 flashing)
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Initialize submodules
+        shell: bash
+        run: |
+          git config --global --add safe.directory '*'
+          git submodule update --init --recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build T-Display P4 V1
+        shell: bash
+        run: |
+          set -o pipefail
+          node tools/buildsys/build-all.mjs --only t_display_p4 2>&1 | tee factory-c6-build.log
+      - name: Check compiler warnings
+        shell: bash
+        run: node tools/ci/check-warnings.mjs factory-c6-build.log
+      - name: Upload build artifacts and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: factory-c6-p4-v1-${{ github.run_number }}
+          path: |
+            dist/t_display_p4/
+            factory-c6-build.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  host-tests:
+    name: Run host tests
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Trust checkout
+        run: git config --global --add safe.directory '*'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install test dependencies
+        shell: bash
+        run: |
+          npm ci --ignore-scripts
+          apt-get update
+          apt-get install -y --no-install-recommends cmake make python3-pil
+      - name: Run host tests
+        shell: bash
+        run: |
+          set -o pipefail
+          test/host/run.sh 2>&1 | tee factory-c6-tests.log
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: factory-c6-host-tests-${{ github.run_number }}
+          path: factory-c6-tests.log
+          if-no-files-found: warn
+          retention-days: 14
