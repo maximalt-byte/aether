@@ -1,0 +1,24 @@
+name: C6 exclusive SDIO protocol gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/p4-v1-webchat-lora]
+    paths:
+      - 'components/coproc/include/coproc_protocol_gate.h'
+      - 'test/coproc_protocol_gate_test.c'
+      - '.github/workflows/coproc-protocol-gate.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  gate-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify SDIO ownership and firmware identification invariants
+        run: |
+          set -eu
+          cc -std=c11 -Wall -Wextra -Werror -pedantic test/coproc_protocol_gate_test.c -o /tmp/coproc-gate
+          /tmp/coproc-gate
