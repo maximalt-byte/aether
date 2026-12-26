@@ -1,0 +1,14 @@
+{
+  "id": "aetherchat",
+  "version": "0.1.0",
+  "api": "1.4",
+  "name": {
+    "en": "Aether Chat"
+  },
+  "description": {
+    "en": "Local Aether Chat"
+  },
+  "color": "#6555cc",
+  "category": "utilities",
+  "requires": []
+}
