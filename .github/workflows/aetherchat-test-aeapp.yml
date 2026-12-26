@@ -1,0 +1,42 @@
+name: AetherChat test AEAPP
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: git config --global --add safe.directory '*'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build matching P4 firmware SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          . "$IDF_PATH/export.sh" >/dev/null
+          node tools/buildsys/build-all.mjs --only t_display_p4
+          python3 tools/apps/make-sdk.py build_t_display_p4 build_sdk
+      - name: Compile and sign AetherChat test package
+        shell: bash
+        run: |
+          set -euo pipefail
+          . "$IDF_PATH/export.sh" >/dev/null
+          mkdir -p build_aetherchat packages
+          python3 tools/apps/build-app.py build_sdk build_aetherchat/app.elf apps/aetherchat/src/aetherchat.c --api 1.4
+          cp apps/aetherchat/manifest.json build_aetherchat/manifest.json
+          python3 tools/apps/aeapp.py keygen build_aetherchat/test.secret
+          python3 tools/apps/aeapp.py pack build_aetherchat packages/aetherchat.aeapp --key build_aetherchat/test.secret
+          python3 tools/apps/aeapp.py verify packages/aetherchat.aeapp
+          python3 tools/apps/aeapp.py list packages/aetherchat.aeapp
+          echo 'WARNING: Test key is NOT trusted by device firmware.'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AetherChat-test-aeapp
+          path: packages/aetherchat.aeapp
+          if-no-files-found: error
