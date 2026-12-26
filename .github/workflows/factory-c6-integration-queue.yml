@@ -1,0 +1,58 @@
+name: Factory C6 integration queue (experimental)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/p4-v1-webchat-lora]
+    paths:
+      - '.github/workflows/factory-c6-integration-queue.yml'
+      - 'experiments/factory-c6-hosted/**'
+      - 'components/factory_c6_hosted/**'
+      - 'components/coproc/**'
+      - 'components/svc_net/**'
+      - 'components/svc_scan/**'
+      - 'components/app_ble/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: factory-c6-integration-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    name: '3 - Detection source gate'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 experiments/factory-c6-hosted/integration/stage_check.py detect
+      - name: Verify arbitration unit tests
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic test/coproc_protocol_gate_test.c -o /tmp/c6-gate
+          /tmp/c6-gate
+
+  wifi:
+    name: '4 - Wi-Fi source gate'
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 experiments/factory-c6-hosted/integration/stage_check.py wifi
+
+  ble:
+    name: '5 - BLE source gate'
+    needs: wifi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 experiments/factory-c6-hosted/integration/stage_check.py ble
+
+  summary:
+    name: 'Integration status (not hardware approval)'
+    needs: [detect, wifi, ble]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo 'Source gates passed. Factory C6 Wi-Fi/BLE integration remains unverified.'
+          echo 'Do not flash experimental firmware based only on this result.'
