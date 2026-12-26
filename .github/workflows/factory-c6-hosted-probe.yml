@@ -1,0 +1,36 @@
+name: Factory C6 ESP-Hosted probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/p4-v1-webchat-lora]
+    paths:
+      - 'experiments/factory-c6-hosted/**'
+      - '.github/workflows/factory-c6-hosted-probe.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-hosted-probe:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build isolated P4 ESP-Hosted probe
+        shell: bash
+        run: |
+          set -eo pipefail
+          git config --global --add safe.directory '*'
+          cd experiments/factory-c6-hosted
+          idf.py set-target esp32p4
+          idf.py build 2>&1 | tee "$GITHUB_WORKSPACE/factory-c6-hosted-build.log"
+      - name: Upload build log and P4-only probe binary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: factory-c6-hosted-probe-${{ github.run_number }}
+          path: |
+            factory-c6-hosted-build.log
+            experiments/factory-c6-hosted/build/*.bin
+          if-no-files-found: warn
