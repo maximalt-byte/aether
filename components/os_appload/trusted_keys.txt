@@ -2,3 +2,4 @@
 # One Ed25519 public key per line, 64 hex digits; `tools/apps/aeapp.py pubkey`
 # prints one from its secret.
 e40a586190fbe917462faea4331a36f1248e452bb36bbf0a39ef6dfe5d9f0914  # Aether first-party apps (apps/), the AETHER_APP_KEY release secret
+d03db7d32249afda16e9108b0dcc9751020a405d0c87ab88523f8339d5fe9f85  # AetherChat development publisher
