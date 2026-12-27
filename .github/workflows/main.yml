@@ -1,0 +1,31 @@
+name: Aether V34 factory C6 validation
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect-and-build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v5.5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify V34 base and factory C6 implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin e77cd67b || true
+          git cat-file -e e77cd67b^{commit}
+          test -f components/factory_c6_hosted/CMakeLists.txt || { echo "Factory C6 host adapter missing"; exit 1; }
+          test -f docs/FACTORY-C6-HARDWARE-VERIFIED.md || { echo "Hardware verification missing: no release"; exit 1; }
+      - name: Build P4 firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /opt/esp/idf/export.sh
+          idf.py -B build_v34_c6 set-target esp32p4
+          idf.py -B build_v34_c6 build
+      - name: Save firmware for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: v34-c6-review-only
+          path: build_v34_c6/*.bin
+          if-no-files-found: error
